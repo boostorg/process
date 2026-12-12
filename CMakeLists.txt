@@ -48,6 +48,8 @@ target_link_libraries(boost_process
 )
 
 target_compile_definitions(boost_process
+        # CMake links the library: disable auto-linking, which requests b2 library names
+        PUBLIC BOOST_PROCESS_NO_LIB
         PRIVATE BOOST_PROCESS_SOURCE=1
 )
 
