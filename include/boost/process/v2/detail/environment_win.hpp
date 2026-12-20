@@ -39,7 +39,7 @@ struct key_char_traits
   BOOST_CONSTEXPR static int_type to_lower(int_type i, wchar_t) {return std::towlower(i);}
 
 
-  BOOST_CONSTEXPR static
+  BOOST_CXX14_CONSTEXPR static
   void assign(char_type& c1, const char_type& c2) BOOST_NOEXCEPT
   {
     c1 = c2;
