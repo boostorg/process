@@ -1806,10 +1806,10 @@ struct process_environment
   }
 
 
-  process_environment(std::initializer_list<string_view> sv) : env{build_env(sv)}  {  }
+  process_environment(std::initializer_list<string_view> sv) : env_{build_env(sv)}  {  }
 
   template<typename Args>
-  process_environment(Args && args) : env(build_env(std::forward<Args>(args)))
+  process_environment(Args && args) : env_(build_env(std::forward<Args>(args)))
   {
   }
 
@@ -1825,7 +1825,7 @@ struct process_environment
 
 
   std::vector<environment::key_value_pair> env_buffer;
-  std::vector<const char *> env;
+  std::vector<const char *> env_;
 
 #endif
 

@@ -171,7 +171,7 @@ struct process_io_binding
   constexpr static int target = Target;
   int fd{target};
   bool fd_needs_closing{false};
-  error_code ec;
+  error_code ec_;
 
   ~process_io_binding()
   {
@@ -184,11 +184,11 @@ struct process_io_binding
   process_io_binding & operator=(const process_io_binding &) = delete;
 
   process_io_binding(process_io_binding && other) noexcept
-          : fd(other.fd), fd_needs_closing(other.fd_needs_closing), ec(other.ec)
+          : fd(other.fd), fd_needs_closing(other.fd_needs_closing), ec_(other.ec_)
   {
     other.fd = target;
     other.fd_needs_closing = false;
-    other.ec = {};
+    other.ec_ = {};
   }
 
   process_io_binding & operator=(process_io_binding && other) noexcept
@@ -198,11 +198,11 @@ struct process_io_binding
 
     fd = other.fd;
     fd_needs_closing = other.fd_needs_closing;
-    ec = other.ec;
+    ec_ = other.ec_;
 
     other.fd = target;
     other.fd_needs_closing = false;
-    other.ec = {};
+    other.ec_ = {};
     return *this;
   }
 
@@ -226,18 +226,18 @@ struct process_io_binding
                      typename std::enable_if<is_readable_pipe<ReadablePipe>::value && Target != STDIN_FILENO>::type * = nullptr)
   {
     net::detail::native_pipe_handle p[2];
-    net::detail::create_pipe(p, ec);
-    if (ec)
-      detail::throw_error(ec, "create_pipe");
+    net::detail::create_pipe(p, ec_);
+    if (ec_)
+      detail::throw_error(ec_, "create_pipe");
 
     fd = p[1];
     if (::fcntl(p[0], F_SETFD, FD_CLOEXEC) == -1)
     {
-      BOOST_PROCESS_V2_ASSIGN_LAST_ERROR(ec);
+      BOOST_PROCESS_V2_ASSIGN_LAST_ERROR(ec_);
       return ;
     }
     fd_needs_closing = true;
-    readable_pipe.assign(p[0], ec);
+    readable_pipe.assign(p[0], ec_);
   }
 
 
@@ -246,25 +246,25 @@ struct process_io_binding
                      typename std::enable_if<is_writable_pipe<WritablePipe>::value && Target == STDIN_FILENO>::type * = nullptr)
   {
     net::detail::native_pipe_handle p[2];
-    error_code ec;
-    net::detail::create_pipe(p, ec);
-    if (ec)
-      detail::throw_error(ec, "create_pipe");
+    error_code err_code;
+    net::detail::create_pipe(p, err_code);
+    if (err_code)
+      detail::throw_error(err_code, "create_pipe");
 
     fd = p[0];
     if (::fcntl(p[1], F_SETFD, FD_CLOEXEC) == -1)
     {
-      BOOST_PROCESS_V2_ASSIGN_LAST_ERROR(ec);
+      BOOST_PROCESS_V2_ASSIGN_LAST_ERROR(err_code);
       return ;
     }
     fd_needs_closing = true;
-    writable_pipe.assign(p[1], ec);
+    writable_pipe.assign(p[1], err_code);
   }
 
   error_code on_setup(posix::default_launcher &,
                       const filesystem::path &, const char * const *)
   {
-      return ec;
+      return ec_;
   }
 
   error_code on_exec_setup(posix::default_launcher &,
