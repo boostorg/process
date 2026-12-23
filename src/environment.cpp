@@ -32,7 +32,7 @@ error_code process_environment::do_setup(windows::default_launcher & launcher)
 
 error_code process_environment::do_setup(posix::default_launcher & launcher)
 {
-    launcher.env = env.data();
+    launcher.env = env_.data();
     return error_code{};
 };
 
